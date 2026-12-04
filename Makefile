@@ -36,6 +36,7 @@ iClean_FILES = \
 iClean_FRAMEWORKS         = UIKit Foundation AdSupport CoreTelephony
 iClean_CFLAGS             = -fobjc-arc -Wno-deprecated-declarations -Wno-arc-performSelector-leaks
 iClean_CODESIGN_FLAGS     = -Sentitlements.plist
+iClean_RESOURCE_FILES     = Info.plist
 iClean_INSTALL_PATH       = /Applications
 
 # ---- Tweak ----
