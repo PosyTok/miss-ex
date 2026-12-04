@@ -2,8 +2,21 @@
 THEOS_DEVICE_IP   ?= 192.168.1.1
 THEOS_DEVICE_PORT ?= 22
 THEOS_PACKAGE_SCHEME ?= rootless
-ARCHS  = arm64
+
+ARCHS = arm64
+
+# Rootless packages must be staged below /var/jb.  Keep this explicit so a
+# stale environment cannot silently produce a rootful archive with a rootless
+# artifact name.
+ifeq ($(THEOS_PACKAGE_SCHEME),rootless)
+THEOS_PACKAGE_INSTALL_PREFIX := /var/jb
+TARGET = iphone:clang:latest:15.0
+else
+THEOS_PACKAGE_INSTALL_PREFIX :=
 TARGET = iphone:clang:latest:14.0
+endif
+
+export THEOS_PACKAGE_SCHEME THEOS_PACKAGE_INSTALL_PREFIX
 
 INSTALL_TARGET_PROCESSES = SpringBoard
 
@@ -36,3 +49,9 @@ iCleanTweak_LIBRARIES       = substrate
 
 include $(THEOS)/makefiles/application.mk
 include $(THEOS)/makefiles/tweak.mk
+
+ifeq ($(THEOS_PACKAGE_SCHEME),rootless)
+before-package::
+	@test "$(THEOS_PACKAGE_INSTALL_PREFIX)" = "/var/jb" || \
+		( echo "error: rootless packages require THEOS_PACKAGE_INSTALL_PREFIX=/var/jb" >&2; exit 1 )
+endif
