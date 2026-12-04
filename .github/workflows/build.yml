@@ -39,13 +39,38 @@ jobs:
 
       - name: Build .deb package
         run: |
-          SCHEME="${{ github.event.inputs.scheme || 'rootful' }}"
+          set -euo pipefail
+          SCHEME="${{ github.event.inputs.scheme || 'rootless' }}"
+          make clean
           if [ "$SCHEME" = "rootful" ]; then
-            make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=
+            make package FINALPACKAGE=1 \
+              THEOS_PACKAGE_SCHEME= \
+              THEOS_PACKAGE_INSTALL_PREFIX=
           else
-            make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless
+            make package FINALPACKAGE=1 \
+              THEOS_PACKAGE_SCHEME=rootless \
+              THEOS_PACKAGE_INSTALL_PREFIX=/var/jb
           fi
           ls -lh packages/
+
+      - name: Verify package layout
+        run: |
+          set -euo pipefail
+          SCHEME="${{ github.event.inputs.scheme || 'rootless' }}"
+          DEB="$(find packages -maxdepth 1 -type f -name '*.deb' -print -quit)"
+          test -n "$DEB"
+          dpkg-deb --contents "$DEB" | tee package-contents.txt
+
+          if [ "$SCHEME" = "rootless" ]; then
+            grep -qE '\./var/jb/Applications/iClean\.app(/|$)' package-contents.txt
+            grep -qE '\./var/jb/Library/MobileSubstrate/DynamicLibraries/iCleanTweak\.dylib$' package-contents.txt
+            grep -qE '\./var/jb/Library/MobileSubstrate/DynamicLibraries/iCleanTweak\.plist$' package-contents.txt
+
+            if grep -qE '\./(Applications|Library/MobileSubstrate)(/|$)' package-contents.txt; then
+              echo "error: rootless artifact contains rootful install paths" >&2
+              exit 1
+            fi
+          fi
 
       - name: Upload .deb artifact
         uses: actions/upload-artifact@v4
