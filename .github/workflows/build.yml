@@ -39,7 +39,7 @@ jobs:
 
       - name: Build .deb package
         run: |
-          SCHEME="${{ github.event.inputs.scheme || 'rootless' }}"
+          SCHEME="${{ github.event.inputs.scheme || 'rootful' }}"
           if [ "$SCHEME" = "rootful" ]; then
             make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=
           else
