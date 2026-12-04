@@ -62,11 +62,11 @@ jobs:
           dpkg-deb --contents "$DEB" | tee package-contents.txt
 
           if [ "$SCHEME" = "rootless" ]; then
-            grep -qE '\./var/jb/Applications/iClean\.app(/|$)' package-contents.txt
-            grep -qE '\./var/jb/Library/MobileSubstrate/DynamicLibraries/iCleanTweak\.dylib$' package-contents.txt
-            grep -qE '\./var/jb/Library/MobileSubstrate/DynamicLibraries/iCleanTweak\.plist$' package-contents.txt
+            grep -qE 'var/jb/Applications/iClean\.app(/|$)' package-contents.txt
+            grep -qE 'var/jb/Library/MobileSubstrate/DynamicLibraries/iCleanTweak\.dylib$' package-contents.txt
+            grep -qE 'var/jb/Library/MobileSubstrate/DynamicLibraries/iCleanTweak\.plist$' package-contents.txt
 
-            if grep -qE '\./(Applications|Library/MobileSubstrate)(/|$)' package-contents.txt; then
+            if grep -qE '[[:space:]](\./)?(Applications|Library/MobileSubstrate)(/|$)' package-contents.txt; then
               echo "error: rootless artifact contains rootful install paths" >&2
               exit 1
             fi
